@@ -2,7 +2,7 @@ const data = JSON.parse(document.querySelector('#guide-data').textContent);
 const byId = new Map(data.map(stop => [stop.id, stop]));
 const dialog = document.querySelector('#preview');
 const status = document.querySelector('#filter-status');
-let lastPin = null, jumping = false;
+let lastPin = null;
 function filter(next) {
   let n = 0;
   document.querySelectorAll('.filter').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === next)));
@@ -41,19 +41,20 @@ if (typeof dialog.showModal === 'function') {
     get('.full').href = `#${s.id}`;
     dialog.showModal(); dialog.scrollTop = 0;
   }));
-  get('.close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  function dismiss() {
+    dialog.close();
+    lastPin?.focus({preventScroll:true});
+  }
+  get('.close').addEventListener('click', dismiss);
+  dialog.addEventListener('click', event => { if (event.target === dialog) dismiss(); });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
   get('.full').addEventListener('click', event => {
     event.preventDefault();
     const card = document.querySelector(get('.full').hash);
-    jumping = true;
     dialog.close();
     history.replaceState(null,'',`#${card.id}`);
     card.querySelector('h3').focus({preventScroll:true});
     card.scrollIntoView({block:'start'});
   });
-  dialog.addEventListener('close', () => {
-    if (!jumping) lastPin?.focus({preventScroll:true});
-    jumping = false;
-  });
+
 }
