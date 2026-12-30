@@ -2,6 +2,26 @@ const data = JSON.parse(document.querySelector('#guide-data').textContent);
 const byId = new Map(data.map(stop => [stop.id, stop]));
 const dialog = document.querySelector('#preview');
 const status = document.querySelector('#filter-status');
+const guidePanels = [...document.querySelectorAll('[data-guide-panel]')];
+const guideTabs = [...document.querySelectorAll('[data-guide-tab]')];
+let activeGuide;
+function syncGuide() {
+  let id = '';
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* invalid fragment */ }
+  const target = document.getElementById(id);
+  const active = target?.closest('[data-guide-panel]')?.id || 'today';
+  const changed = active !== activeGuide;
+  activeGuide = active;
+  guidePanels.forEach(panel => { panel.hidden = panel.id !== active; });
+  guideTabs.forEach(tab => {
+    if (tab.dataset.guideTab === active) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
+  if (guidePanels.includes(target) || !id) window.scrollTo({top:0,behavior:'instant'});
+  else if (changed) target?.scrollIntoView({block:'start',behavior:'instant'});
+}
+window.addEventListener('hashchange', syncGuide);
+syncGuide();
 let lastPin = null;
 function filter(next) {
   let n = 0;
